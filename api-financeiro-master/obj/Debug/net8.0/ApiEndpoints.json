@@ -37,7 +37,7 @@
   },
   {
     "ContainingType": "ApiFinanceiro.Controllers.DespesaController",
-    "Method": "FindById",
+    "Method": "FindId",
     "RelativePath": "despesas/{id}",
     "HttpMethod": "GET",
     "IsController": true,
@@ -45,7 +45,7 @@
     "Parameters": [
       {
         "Name": "id",
-        "Type": "System.Guid",
+        "Type": "System.Int32",
         "IsRequired": true
       }
     ],
@@ -61,7 +61,7 @@
     "Parameters": [
       {
         "Name": "id",
-        "Type": "System.Guid",
+        "Type": "System.Int32",
         "IsRequired": true
       },
       {
@@ -74,7 +74,7 @@
   },
   {
     "ContainingType": "ApiFinanceiro.Controllers.DespesaController",
-    "Method": "Remove",
+    "Method": "Delete",
     "RelativePath": "despesas/{id}",
     "HttpMethod": "DELETE",
     "IsController": true,
@@ -82,7 +82,7 @@
     "Parameters": [
       {
         "Name": "id",
-        "Type": "System.Guid",
+        "Type": "System.Int32",
         "IsRequired": true
       }
     ],

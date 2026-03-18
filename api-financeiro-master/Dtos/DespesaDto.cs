@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using ApiFinanceiro.Models;
+using System.ComponentModel.DataAnnotations;
 
 namespace ApiFinanceiro.Dtos
 {
