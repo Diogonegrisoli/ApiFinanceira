@@ -1,6 +1,8 @@
 ﻿using ApiFinanceiro.DataContexts;
 using ApiFinanceiro.Dtos;
+using ApiFinanceiro.Exceptions;
 using ApiFinanceiro.Models;
+using ApiFinanceiro.Services;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -14,9 +16,13 @@ namespace ApiFinanceiro.Controllers
     {
         private readonly AppDbContext _context;
 
-        public DespesaController(AppDbContext context)
+        private readonly DespesaService _service;
+       
+
+        public DespesaController(AppDbContext context, DespesaService service)
         {
             _context = context;
+            _service = service;
         }
 
         [HttpGet()]
@@ -24,7 +30,7 @@ namespace ApiFinanceiro.Controllers
         {
             try
             {
-                var listaDespesas = await _context.Despesas.ToListAsync();
+                var listaDespesas = await _service.FindAll();
                 return Ok(listaDespesas);
             }
             catch (Exception ex)
@@ -34,20 +40,17 @@ namespace ApiFinanceiro.Controllers
 
         }
 
+       
+        //    var dataPagamento = new DateTime(despesaDto.DataPagamento.Year, despesaDto.DataPagamento.Month, despesaDto.DataPagamento.Day);
+
+        //    despesa.Descricao = despesaDto.Descricao;
+        //    despesa.Valor = despesaDto.Valor;
+        //    despesa.DataVencimento = despesa
+        
         [HttpPost()]
         public async Task<IActionResult> Create([FromBody] DespesaDto novaDespesa)
         {
-            var despesa = new Despesa
-            {
-                Descricao = novaDespesa.Descricao,
-                Valor = novaDespesa.Valor,
-                Categoria = novaDespesa.Categoria,
-                DataVencimento = novaDespesa.DataVencimento,
-                Situacao = "Pendente"
-            };
-
-            await _context.Despesas.AddAsync(despesa);
-            await _context.SaveChangesAsync();
+            var despesa = await _service.Create(novaDespesa);
 
             return Created("", despesa);
         }
@@ -58,15 +61,14 @@ namespace ApiFinanceiro.Controllers
         {
             try
             {
-                var despesa = await _context.Despesas.FirstOrDefaultAsync(x => x.Id == id);
-
-                if (despesa is null)
-                {
-                    return NotFound(new { mensagem = "Despesa não localizada." });
-                }
+                var despesa = await _service.FindId(id);
 
                 return Ok(despesa);
 
+            }
+            catch (ErrorServiceException ex)
+            {
+                return ex.ToActionResult(this);
             }
             catch (Exception ex)
             {
@@ -79,25 +81,13 @@ namespace ApiFinanceiro.Controllers
         {
             try
             {
-                var despesa = await _context.Despesas.FirstOrDefaultAsync(x => x.Id == id);
-
-                if (despesa is null)
-                {
-                    return NotFound(new { mensagem = "Despesa não encotrada." });
-                }
-
-                var dataPagamento = new DateTime(despesaDto.DataPagamento.Year, despesaDto.DataPagamento.Month, despesaDto.DataPagamento.Day);
-
-                despesa.Descricao = despesaDto.Descricao;
-                despesa.Situacao = despesaDto.Situacao;
-                despesa.DataVencimento = despesaDto.DataVencimento;
-                despesa.DataPagamento = dataPagamento;
-                despesa.Categoria = despesaDto.Categoria;
-
-                await _context.SaveChangesAsync();
-
+                var despesa = await _service.Update(id, despesaDto);
                 return Ok(despesa);
 
+            }
+            catch (ErrorServiceException ex)
+            {
+                return ex.ToActionResult(this);
             }
             catch (Exception ex)
             {
@@ -111,15 +101,7 @@ namespace ApiFinanceiro.Controllers
         {
             try
             {
-                var despesa = await _context.Despesas.FirstOrDefaultAsync(x => x.Id == id);
-
-                if (despesa is null)
-                {
-                    return NotFound(new { mensagem = "Despesa não encontrada." });
-                }
-
-                _context.Despesas.Remove(despesa);
-                await _context.SaveChangesAsync();
+                await _service.Delete(id);
 
                 return NoContent();
             }
@@ -168,12 +150,7 @@ namespace ApiFinanceiro.Controllers
         //    {
         //        return NotFound(new { mensagem = $"Despesa #{id} não encontrada" });
         //    }
-
-        //    var dataPagamento = new DateTime(despesaDto.DataPagamento.Year, despesaDto.DataPagamento.Month, despesaDto.DataPagamento.Day);
-
-        //    despesa.Descricao = despesaDto.Descricao;
-        //    despesa.Valor = despesaDto.Valor;
-        //    despesa.DataVencimento = despesaDto.DataVencimento;
+//Dto.DataVencimento;
         //    despesa.Categoria = despesaDto.Categoria;
         //    despesa.Situacao = despesaDto.Situacao;
         //    despesa.DataPagamento = dataPagamento;
